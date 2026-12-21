@@ -5,11 +5,8 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">#EDF6F8</item>
         <item name="android:navigationBarColor">#EDF6F8</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">#EDF6F8</item>
     </style>
-    <string name="widget_description">Panggilan WhatsApp ke satu kontak pilihan</string>
-    <string name="assist_label">WA Quick Call – bantuan panggilan</string>
-    <string name="assist_description">Membantu pengguna yang sulit menjangkau tombol telepon. Hanya setelah Anda memilih kontak, layanan membaca elemen layar WhatsApp sementara dan menekan tombol panggilan suara jika nama atau nomor tujuan terverifikasi. Tidak merekam pesan atau mengirim data.</string>
+    <string name="assist_label">WA Click Tester</string>
+    <string name="assist_description">Menguji tombol panggilan untuk pengguna dengan keterbatasan gerak. Hanya memeriksa elemen judul chat dan tombol panggilan WhatsApp selama 25 detik setelah tes dimulai. Nama tujuan harus cocok. Tidak merekam pesan atau mengirim data.</string>
 </resources>
