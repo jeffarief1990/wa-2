@@ -1,0 +1,13 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#186D83</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#EDF6F8</item>
+        <item name="android:navigationBarColor">#EDF6F8</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#EDF6F8</item>
+    </style>
+    <string name="widget_description">Panggilan WhatsApp ke satu kontak pilihan</string>
+</resources>

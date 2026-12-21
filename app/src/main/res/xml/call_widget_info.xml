@@ -1,0 +1,6 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="100dp" android:minHeight="100dp" android:targetCellWidth="2" android:targetCellHeight="2"
+    android:initialLayout="@layout/call_widget" android:previewLayout="@layout/call_widget"
+    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+    android:configure="com.jeffry.quickcall.MainActivity"
+    android:description="@string/widget_description" android:updatePeriodMillis="0"/>

@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="8dp"
+    android:background="@drawable/widget_bg">
+    <ImageView android:layout_width="38dp" android:layout_height="38dp"
+        android:src="@drawable/ic_call" android:contentDescription="@null"/>
+    <TextView android:id="@+id/widget_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textStyle="bold" android:gravity="center" android:maxLines="2"
+        android:ellipsize="end" android:textSize="17sp"/>
+    <TextView android:id="@+id/widget_type" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#E8F6FA" android:gravity="center" android:maxLines="1" android:textSize="12sp"/>
+</LinearLayout>
