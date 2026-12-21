@@ -16,20 +16,15 @@ public class ClickService extends AccessibilityService {
     private final Runnable tick=this::inspect;
     private String pkg,title;
     private long expires;
-    private boolean autoOff;
     private boolean sawHomeOrOther;
     private String last="Menunggu shortcut.", details="Belum ada";
     static boolean ready(){return live!=null;}
-    static boolean arm(String pkg,String title,boolean autoOff){
+    static boolean arm(String pkg,String title){
         ClickService s=live; if(s==null)return false;
         s.clear();
-        s.pkg=pkg;s.title=norm(title);s.autoOff=autoOff;s.expires=SystemClock.elapsedRealtime()+25000;
+        s.pkg=pkg;s.title=norm(title);s.expires=SystemClock.elapsedRealtime()+25000;
         s.sawHomeOrOther=true;s.last="Menunggu shortcut WhatsApp.";s.details="Belum ada";s.store();
         s.main.postDelayed(s.tick,450);return true;
-    }
-    static boolean turnOff(){
-        ClickService s=live;if(s==null)return false;
-        s.clear(); live=null; s.disableSelf();return true;
     }
     static void cancelRequest(){
         if(live!=null&&live.pkg!=null)live.finish("Tes dibatalkan.");
@@ -40,7 +35,7 @@ public class ClickService extends AccessibilityService {
     @Override public void onDestroy(){clear();if(live==this)live=null;super.onDestroy();}
     private void clear(){main.removeCallbacks(tick);pkg=null;title=null;expires=0;}
     private void store(){getSharedPreferences("result",MODE_PRIVATE).edit().putString("status",last).putString("details",details).apply();}
-    private void finish(String s){boolean off=autoOff;clear();last=s;store();Toast.makeText(this,s,Toast.LENGTH_LONG).show();if(off){live=null;disableSelf();}}
+    private void finish(String s){clear();last=s;store();Toast.makeText(this,s+" Jangan lupa matikan aksesibilitas jika selesai.",Toast.LENGTH_LONG).show();}
     private static String norm(CharSequence s){return s==null?"":s.toString().trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT);}
     private static void walk(AccessibilityNodeInfo n,List<AccessibilityNodeInfo> nodes){
         if(n==null||nodes.size()>=500)return; nodes.add(n);

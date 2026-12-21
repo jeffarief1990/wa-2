@@ -6,13 +6,12 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.Gravity;
+import android.content.ComponentName;
 import android.widget.*;
 
 public class MainActivity extends Activity {
     private TextView status;
     private EditText contact;
-    private CheckBox autoOff;
     private RadioGroup type;
 
     @Override public void onCreate(Bundle b) {
@@ -27,7 +26,10 @@ public class MainActivity extends Activity {
         heading.setTypeface(null, android.graphics.Typeface.BOLD); root.addView(heading);
         root.addView(text("Tes satu tombol saja: membuka chat memakai shortcut WhatsApp asli, lalu tester menekan tombol suara.",16));
         status=text("",16); status.setPadding(0,dp(12),0,dp(12)); root.addView(status);
-        root.addView(button("Aktifkan aksesibilitas", () -> new AlertDialog.Builder(this)
+        TextView warning = text("PENTING: Jangan lupa matikan aksesibilitas setelah selesai menggunakan aplikasi ini, terutama sebelum membuka aplikasi mobile banking.",16);
+        warning.setTextColor(Color.rgb(145,42,20)); warning.setTypeface(null, android.graphics.Typeface.BOLD);
+        warning.setPadding(dp(12),dp(12),dp(12),dp(12)); warning.setBackgroundColor(Color.rgb(255,235,217)); root.addView(warning);
+        root.addView(button("Pengaturan aksesibilitas", () -> new AlertDialog.Builder(this)
                 .setTitle("Aksesibilitas WA Click Tester")
                 .setMessage("Layanan hanya memeriksa layar WhatsApp selama tes yang Anda mulai. Tidak mengakses bank, tidak mengirim data, tidak menekan tombol pada chat yang judulnya berbeda.")
                 .setPositiveButton("Buka pengaturan",(d,w)->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
@@ -39,14 +41,12 @@ public class MainActivity extends Activity {
         RadioButton wa=new RadioButton(this); wa.setId(101); wa.setText("WhatsApp");
         RadioButton biz=new RadioButton(this); biz.setId(102); biz.setText("WhatsApp Business");
         type.addView(wa);type.addView(biz);type.check(101);root.addView(type);
-        autoOff=new CheckBox(this);autoOff.setText("Matikan aksesibilitas otomatis setelah tes");
-        autoOff.setChecked(true); root.addView(autoOff);
         root.addView(button("MULAI TES — kembali ke Home", this::startTest));
         root.addView(button("Lihat hasil / diagnostik", this::showResult));
         root.addView(button("Batalkan tes", () -> { ClickService.cancelRequest(); refresh(); }));
-        root.addView(button("Matikan aksesibilitas", () -> {
-            if (!ClickService.turnOff()) startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            refresh();
+        root.addView(button("Matikan aksesibilitas (manual)", () -> {
+            ClickService.cancelRequest();
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }));
         root.addView(text("Setelah mulai, segera tekan shortcut WhatsApp asli yang membuka kontak tersebut. Batas waktu 25 detik. Pilih kontak unik, jangan gunakan nama duplikat. Tes dapat benar-benar menelepon.",14));
         setContentView(scroll);
@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
                 .setMessage("Setelah tekan Mulai, pilih shortcut WhatsApp asli milik kontak ini di home screen. Tester hanya akan mencoba satu kali klik pada tombol suara setelah judul chat cocok.")
                 .setPositiveButton("Mulai",(d,w)-> {
                     String pkg = type.getCheckedRadioButtonId()==102 ? "com.whatsapp.w4b" : "com.whatsapp";
-                    if (!ClickService.arm(pkg,title,autoOff.isChecked())) { refresh(); return; }
+                    if (!ClickService.arm(pkg,title)) { refresh(); return; }
                     Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     try { startActivity(home); } catch(RuntimeException ex) { ClickService.cancelRequest(); refresh(); }
                 }).setNegativeButton("Batal",null).show();
@@ -68,7 +68,14 @@ public class MainActivity extends Activity {
     private int dp(int i){return Math.round(i*getResources().getDisplayMetrics().density);}
     private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.rgb(16,62,74));return t;}
     private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setOnClickListener(v->r.run());return b;}
-    private void refresh(){status.setText("Aksesibilitas: "+(ClickService.ready()?"AKTIF":"NONAKTIF")+"\nHasil terakhir: "+getSharedPreferences("result",MODE_PRIVATE).getString("status","Belum diuji"));}
+    private void refresh(){status.setText("Aksesibilitas: "+(isEnabled()?"AKTIF — matikan setelah selesai":"NONAKTIF")+"\nHasil terakhir: "+getSharedPreferences("result",MODE_PRIVATE).getString("status","Belum diuji"));}
+    private boolean isEnabled(){
+        String enabled=Settings.Secure.getString(getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if(enabled==null)return false;
+        ComponentName expected=new ComponentName(this,ClickService.class);
+        for(String entry:enabled.split(":"))if(expected.equals(ComponentName.unflattenFromString(entry)))return true;
+        return false;
+    }
     private void showResult(){
         String result=getSharedPreferences("result",MODE_PRIVATE).getString("status","Belum diuji");
         String observed=getSharedPreferences("result",MODE_PRIVATE).getString("details","Belum ada");
