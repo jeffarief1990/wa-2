@@ -14,6 +14,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -89,6 +90,12 @@ public class MainActivity extends Activity {
         tools.addView(button("Refresh", v -> reload()), new LinearLayout.LayoutParams(0, -2, 1));
         tools.addView(button("Diagnostik", v -> diagnostics()), new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(tools);
+        root.addView(button("Aktifkan bantuan Aksesibilitas", v -> {
+            new AlertDialog.Builder(this).setTitle("Bantuan panggilan suara")
+                .setMessage("Layanan hanya mencari tombol panggilan pada chat kontak yang Anda pilih, selama maksimal 15 detik. Nama atau nomor tujuan harus cocok. Tidak merekam pesan atau mengirim data.")
+                .setPositiveButton("Buka pengaturan", (d,w) -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
+                .setNegativeButton("Batal", null).show();
+        }));
 
         search = new EditText(this); search.setSingleLine(true); search.setHint("Cari nama kontak");
         search.setTextSize(17);
@@ -182,20 +189,24 @@ public class MainActivity extends Activity {
                     .setNegativeButton("Batal", null).show();
             return;
         }
-        String[] options = {"Uji panggilan sekarang", "Buat shortcut home screen", "Lihat handler"};
+        String[] options = {"Uji panggilan sekarang", "Buat shortcut home screen", "Lihat handler", "Uji metode langsung (lama)"};
         new AlertDialog.Builder(this).setTitle(target.description())
                 .setItems(options, (d,n) -> {
                     if (n == 0) test(target);
                     else if (n == 1) pin(target);
-                    else showHandler(target);
+                    else if (n == 2) showHandler(target); else testDirect(target);
                 }).setNegativeButton("Batal", null).show();
     }
     private void test(CallEngine.Target t) {
-        if (!CallEngine.has(this, Manifest.permission.CALL_PHONE)) { askPermissions(); return; }
+        if (!CallEngine.voice(t) && !CallEngine.has(this, Manifest.permission.CALL_PHONE)) { askPermissions(); return; }
         try {
             CallEngine.call(this, t);
-            status.setText("Intent dikirim ke WhatsApp. Periksa apakah layar panggilan muncul.");
+            status.setText("Permintaan dikirim. Jika gagal, buka Diagnostik untuk status terakhir.");
         } catch (RuntimeException e) { failure(e); }
+    }
+    private void testDirect(CallEngine.Target t) {
+        try { CallEngine.directCall(this, t); }
+        catch (RuntimeException e) { failure(e); }
     }
     private void showHandler(CallEngine.Target t) {
         try {
@@ -214,7 +225,7 @@ public class MainActivity extends Activity {
         }
         try {
             CallEngine.Target current = CallEngine.fresh(this, t);
-            if (CallEngine.handler(this, current) == null) {
+            if (!CallEngine.voice(current) && CallEngine.handler(this, current) == null) {
                 error("Handler langsung tidak ditemukan. Periksa diagnostik dahulu."); return;
             }
             String token = CallEngine.save(this, current);
@@ -232,7 +243,7 @@ public class MainActivity extends Activity {
     private void addWidget(CallEngine.Target t) {
         try {
             CallEngine.Target current = CallEngine.fresh(this, t);
-            if (CallEngine.handler(this, current) == null) {
+            if (!CallEngine.voice(current) && CallEngine.handler(this, current) == null) {
                 error("Handler WhatsApp tidak ditemukan. Coba diagnostik."); return;
             }
             CallEngine.removeWidget(this, widgetId);
@@ -251,6 +262,8 @@ public class MainActivity extends Activity {
         ShortcutManager sm = getSystemService(ShortcutManager.class);
         if (sm != null) pin = sm.isRequestPinShortcutSupported();
         String message = "Android SDK: " + Build.VERSION.SDK_INT +
+                "\nBantuan Aksesibilitas aktif: " + yes(VoiceAssistService.ready()) +
+                "\nStatus otomatisasi terakhir: " + getSharedPreferences("assist_status", MODE_PRIVATE).getString("last", "Belum diuji") +
                 "\nWhatsApp: " + yes(CallEngine.installed(this, CallEngine.WA)) +
                 "\nWA Business: " + yes(CallEngine.installed(this, CallEngine.BUSINESS)) +
                 "\nIzin Kontak: " + yes(CallEngine.has(this, Manifest.permission.READ_CONTACTS)) +

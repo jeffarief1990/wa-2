@@ -105,7 +105,38 @@ final class CallEngine {
         return new ComponentName(r.activityInfo.packageName, r.activityInfo.name);
     }
 
+    static boolean voice(Target t) { return "Suara".equals(t.kind()); }
+    static String internationalNumber(Target target) {
+        String v = target.address.trim();
+        if (v.endsWith("@s.whatsapp.net")) v = v.substring(0, v.indexOf('@'));
+        else if (v.endsWith("@c.us")) v = v.substring(0, v.indexOf('@'));
+        if (!v.matches("[+0-9 ()-]+")) throw new IllegalStateException("Nomor kontak WhatsApp tidak dikenali; gunakan panggilan langsung untuk kontak ini.");
+        String n = v.replaceAll("[^0-9]", "");
+        if (!n.matches("[1-9][0-9]{6,14}")) throw new IllegalStateException("Nomor internasional kontak tidak tersedia.");
+        return n;
+    }
     static void call(Context c, Target old) {
+        if (!voice(old)) { directCall(c, old); return; }
+        if (!VoiceAssistService.ready()) throw new IllegalStateException("Aktifkan bantuan panggilan WA Quick Call di Pengaturan Aksesibilitas terlebih dahulu.");
+        if (!installed(c, old.pkg())) throw new IllegalStateException("WhatsApp yang sesuai belum terpasang.");
+        Target t = fresh(c, old);
+        String number = internationalNumber(t);
+        boolean unique = true;
+        for (Target other : contacts(c)) {
+            if (other.pkg().equals(t.pkg()) && other.name.equalsIgnoreCase(t.name) &&
+                    !other.address.equals(t.address)) { unique = false; break; }
+        }
+        Intent chat = new Intent(Intent.ACTION_VIEW, Uri.parse("whatsapp://send?phone=" + number)).setPackage(t.pkg());
+        if (chat.resolveActivity(c.getPackageManager()) == null)
+            chat = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + number)).setPackage(t.pkg());
+        if (chat.resolveActivity(c.getPackageManager()) == null)
+            throw new IllegalStateException("WhatsApp tidak menyediakan pembuka chat pada perangkat ini.");
+        if (!VoiceAssistService.arm(t.pkg(), t.name, number, unique))
+            throw new IllegalStateException("Layanan Aksesibilitas belum siap.");
+        try { c.startActivity(chat); }
+        catch (RuntimeException e) { VoiceAssistService.cancel(); throw e; }
+    }
+    static void directCall(Context c, Target old) {
         if (!has(c, Manifest.permission.READ_CONTACTS)) throw new SecurityException("Izin Kontak belum diberikan.");
         if (!has(c, Manifest.permission.CALL_PHONE)) throw new SecurityException("Izin Telepon belum diberikan.");
         if (!installed(c, old.pkg())) throw new IllegalStateException("WhatsApp yang sesuai belum terpasang.");

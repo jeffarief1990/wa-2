@@ -15,7 +15,7 @@ public class CallActivity extends Activity {
         target = CallEngine.load(this, getIntent().getStringExtra(CallEngine.TOKEN));
         if (target == null) { fail("Shortcut tidak valid. Buat ulang dari WA Quick Call."); return; }
         if (!CallEngine.has(this, Manifest.permission.READ_CONTACTS) ||
-                !CallEngine.has(this, Manifest.permission.CALL_PHONE)) {
+                (!CallEngine.voice(target) && !CallEngine.has(this, Manifest.permission.CALL_PHONE))) {
             new AlertDialog.Builder(this).setTitle("Izin diperlukan")
                     .setMessage("Untuk melakukan panggilan WhatsApp ke " + target.name +
                             ", berikan izin Kontak dan Telepon. Aplikasi tidak melakukan panggilan SIM.")
