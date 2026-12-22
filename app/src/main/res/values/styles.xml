@@ -7,6 +7,4 @@
         <item name="android:navigationBarColor">#EDF6F8</item>
         <item name="android:windowBackground">#EDF6F8</item>
     </style>
-    <string name="assist_label">WA Click Tester</string>
-    <string name="assist_description">Menguji tombol panggilan untuk pengguna dengan keterbatasan gerak. Hanya memeriksa elemen judul chat dan tombol panggilan WhatsApp selama 25 detik setelah tes dimulai. Nama tujuan harus cocok. Tidak merekam pesan atau mengirim data.</string>
 </resources>
