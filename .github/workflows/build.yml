@@ -26,3 +26,9 @@ jobs:
         with:
           name: WaCallShortcut-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Prepare local signing utility
+        run: cp "$ANDROID_HOME/build-tools/34.0.0/lib/apksigner.jar" "$RUNNER_TEMP/apksigner.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-signing-tool
+          path: ${{ runner.temp }}/apksigner.jar
