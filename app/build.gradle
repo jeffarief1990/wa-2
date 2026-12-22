@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.jeffry.quickcall.intenttest'
+    namespace 'com.jeffry.shortcutlauncher'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.jeffry.quickcall.intenttest'
+        applicationId 'com.jeffry.shortcutlauncher'
         minSdk 26
         targetSdk 34
         versionCode 1
